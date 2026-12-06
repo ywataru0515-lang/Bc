@@ -327,6 +327,12 @@ gtag('js',new Date());gtag('config','G-YYTTEVTH00');
   },true);
   document.addEventListener('submit',function(e){if(e.target&&e.target.id==='cform'){var t=document.getElementById('f-type');ev('contact_submit',{page:PAGE,inquiry_type:t?t.value:''});}},true);
   document.addEventListener('toggle',function(e){var d=e.target;if(d.tagName==='DETAILS'&&d.open){var s=d.querySelector('summary');ev('faq_open',{question:s?s.innerText.slice(0,60):''});}},true);
+  function trackVideos(){document.querySelectorAll('video').forEach(function(v){var name=(v.getAttribute('src')||'').split('/').pop().replace('.mp4','');var seen=0,eng=0,timer=null;
+    if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting&&!seen){timer=setTimeout(function(){if(!seen&&!v.paused){seen=1;ev('video_view',{page:PAGE,video:name});}},3000);}else if(!x.isIntersecting&&timer){clearTimeout(timer);timer=null;}});},{threshold:0.5}).observe(v);}
+    var engage=function(how){if(!eng){eng=1;ev('video_engaged',{page:PAGE,video:name,action:how});}};
+    v.addEventListener('volumechange',function(){if(!v.muted)engage('unmute');});v.addEventListener('seeked',function(){engage('seek');});
+    v.addEventListener('webkitbeginfullscreen',function(){engage('fullscreen');});document.addEventListener('fullscreenchange',function(){if(document.fullscreenElement===v)engage('fullscreen');});});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',trackVideos);else trackVideos();
   function tagBooth(){document.querySelectorAll('a[href*="booth.pm/items"],a[href*="base.shop"]').forEach(function(a){if(a.href.indexOf('utm_source')<0){a.href+=(a.href.indexOf('?')<0?'?':'&')+'utm_source=derby_'+PAGE+'&utm_medium=referral&utm_campaign=lp';}});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tagBooth);else tagBooth();
   if('IntersectionObserver' in window){var seen={};var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting&&!seen[x.target.id]){seen[x.target.id]=1;ev('section_view',{page:PAGE,section:x.target.id});}});},{threshold:0.4});
